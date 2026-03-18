@@ -48,3 +48,11 @@ crew = Crew(agents=[agent_1, agent_2, agent_3, agent_4, agent_5, agent_6, agent_
 result = crew.kickoff()
 print("\n================ FINAL RESULT ================\n")
 print(result)
+
+print("\n================ ALL TASKS RAW OUTPUT ================\n")
+for i, task in enumerate(crew.tasks):
+    print(f"\n--- TASK {i+1} RAW OUTPUT ---\n")
+    if hasattr(task, 'output') and hasattr(task.output, 'raw'):
+        print(task.output.raw)
+    else:
+        print(task.output)

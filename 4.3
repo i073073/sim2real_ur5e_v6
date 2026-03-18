@@ -1,0 +1,30 @@
+
+*   **CI (Continuous Integration):**
+    *   **Unit Tests:** Pydantic 모델 유효성 검사, CrewAI 에이전트 로직 검증.
+    *   **Simulation Integration Tests:** Gazebo 환경에서 전체 워크플로우(Pick and Place)를 실행하여 로봇 동작의 정확성과 안정성을 검증합니다.
+*   **CD (Continuous Deployment):**
+    *   **HIL (Hardware-in-the-Loop) Testing:** 시뮬레이션 통과 후, 실제 로봇 하드웨어에 배포하여 최종 검증을 수행합니다. 이 단계에서 RTDE 통신 및 하드웨어 안전성 검사를 집중적으로 진행합니다.
+    *   **Deployment:** 검증된 코드를 로봇 컨트롤러에 배포합니다.
+
+## 4.3. 모니터링 및 로깅
+
+*   **ROS2 RVIZ:** 실시간 로봇 상태, 센서 데이터, 환경 모델 시각화.
+*   **ROS2 Logger:** 에이전트 간 통신 메시지 및 시스템 이벤트를 기록하여 디버깅 및 사후 분석에 활용합니다.
+*   **Prometheus/Grafana:** 시스템 성능 지표(CPU/Memory 사용량, RTDE 통신 지연 시간)를 수집 및 시각화하여 시스템 안정성을 모니터링합니다.
+
+--- TASK 3 RAW OUTPUT ---
+
+# Genesis 기반 UR5e Sim2Real 시뮬레이터 개발
+
+로봇 시뮬레이션 엔지니어로서, 저는 UR5e 로봇 모델을 기반으로 한 Sim2Real 시뮬레이션 환경 구축을 목표로 합니다. 이 환경은 AI 에이전트 학습을 위한 정밀한 가상 환경을 제공하며, 실제 로봇과의 Sim2Real 갭을 최소화하는 데 중점을 둡니다.
+
+다음은 UR5e 모델 로딩, TCP 궤적 시각화, 관절값 입력 인터페이스, 그리고 포인트 트레일 렌더링 기능을 포함하는 Genesis 기반 시뮬레이터 구성 요소입니다. 이 구성은 ROS2와 Gazebo를 활용하여, 기존 아키텍처 명세서에서 정의된 실행 계층(Execution Layer)과 인지 계층(Perception Layer)의 기반을 마련합니다.
+
+---
+
+### 1. UR5e 시뮬레이터 환경 설정 및 URDF 모델 로딩
+
+시뮬레이션 환경을 구축하기 위해 ROS2 launch 파일을 작성합니다. 이 파일은 Gazebo 시뮬레이터를 실행하고, UR5e 로봇 모델(URDF)을 로드하며, 로봇 제어기(controller)를 초기화합니다.
+
+*   **URDF 모델 로딩:** `robot_state_publisher`를 사용하여 UR5e의 URDF 모델을 로드하고, 관절 상태를 기반으로 로봇의 기하학적 구조를 RVIZ에 게시합니다.
+*   **TCP 및 궤적 시각화 설정:** RVIZ를 사용하여 로봇의 TCP(Tool Center Point)를 시각화하고, 궤적을 렌더링합니다. UR5e의 기본 TCP는 손목 플랜지(wrist flange)에 위치하지만, 실제 작업에 사용되는 툴(그리퍼 등)을 고려하여 50mm의 Z축 오프셋을 설정합니다.

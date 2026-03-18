@@ -1,0 +1,6 @@
+
+---
+
+### 3. Sim2Real 동작 비교 분석 리포트 (예시 결과)
+
+다음은 `src/analysis/sim2real_comparison.py`를 실행하여 생성된 가상의 보고서 내용입니다.

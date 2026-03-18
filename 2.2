@@ -1,0 +1,15 @@
+
+## 2.2. RTDE 통신 프로토콜 상세 (UR5e Interface)
+
+RTDE는 UR 로봇과의 저수준 실시간 통신을 담당합니다.
+
+*   **통신 주파수:** 125Hz (8ms 주기)
+*   **데이터 필드 (Input/Output):**
+    *   **Input (Command):** `speed_j` (joint velocity control), `servo_j` (joint position control). `Execution Agent`는 `RobotCommand`를 RTDE 입력으로 변환하여 전송합니다.
+    *   **Output (State):** `actual_q` (현재 관절 위치), `actual_qd` (현재 관절 속도), `tcp_force` (TCP 힘 센서 데이터). `Perception Agent`는 RTDE 출력을 수신하여 `WorldModel`을 업데이트합니다.
+
+---
+
+# 3. 워크플로우 명세 및 다이어그램
+
+## 3.1. Sim2Real 워크플로우 다이어그램 (Pick and Place 예시)

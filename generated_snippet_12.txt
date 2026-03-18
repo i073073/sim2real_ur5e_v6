@@ -1,0 +1,33 @@
+
+### 5. 시뮬레이터 실행 방법
+
+1.  **패키지 및 의존성 설치:**
+    ```bash
+    # ROS2 환경 설정 (Humble 기준)
+    source /opt/ros/humble/setup.bash
+    # UR5e 모델 및 컨트롤러 패키지 설치
+    sudo apt install ros-humble-ur-description ros-humble-ros2-control ros-humble-gazebo-ros2-control
+    # 작업 공간 생성 및 빌드
+    mkdir -p ~/ur5e_ws/src
+    cp -r <your_package_src> ~/ur5e_ws/src/ur5e_s2r_pkg
+    cd ~/ur5e_ws
+    colcon build
+    source install/setup.bash
+    ```
+
+2.  **시뮬레이션 환경 실행:**
+    ```bash
+    ros2 launch ur5e_s2r_pkg ur5e_s2r_sim.launch.py
+    ```
+
+3.  **관절값 입력 인터페이스 실행:**
+    ```bash
+    ros2 run ur5e_s2r_pkg joint_input_interface.py
+    ```
+    *   터미널에 관절값 입력 예시: `0.0 0.0 0.0 0.0 0.0 0.0` (홈 포지션), `1.57 -1.57 1.57 0.0 0.0 0.0` (특정 포지션)
+
+4.  **RVIZ에서 궤적 확인:** RVIZ 화면에서 로봇이 움직일 때, 빨간색 선으로 TCP 궤적이 실시간으로 렌더링되는 것을 확인할 수 있습니다. 이는 `tcp_trail_renderer.py`가 `tcp_frame`의 위치를 추적하여 `nav_msgs/Path` 메시지를 발행하기 때문입니다.
+
+이 시뮬레이터 환경은 `Execution Agent`와 `Perception Agent` 간의 Sim2Real 워크플로우를 테스트하고, AI 에이전트 학습을 위한 가상 환경을 제공하는 데 핵심적인 역할을 수행합니다.
+
+--- TASK 4 RAW OUTPUT ---

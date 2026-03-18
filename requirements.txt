@@ -1,0 +1,94 @@
+# requirements.txt
+# Streamlit UI 및 시각화 라이브러리 목록
+streamlit
+numpy
+plotly # 3D 궤적 시각화 및 히트맵에 사용
+
+# data/mock_trajectories.py
+"""
+최초 프로그램 vs 최적화 프로그램 성능 비교를 위한 모의 데이터 생성 모듈.
+
+이 모듈은 AI 에이전트의 최적화 전후 궤적을 시뮬레이션하여 데이터를 생성합니다.
+- Initial Trajectory (Baseline): 기존의 로봇 공정 프로그램 궤적.
+- Optimized Trajectory (AI Optimized): AI 에이전트(GA/RL)가 최적화한 궤적.
+
+시나리오: 픽업-이동-배치 공정에서, 최적화된 궤적은 불필요한 움직임을 줄여
+전체 시간을 단축하고, 특정 구간에서 속도를 높입니다.
+"""
+import numpy as np
+import json
+import os
+from typing import List, Dict, Any
+
+def generate_mock_trajectory(num_points: int, start_q: List[float], end_q: List[float], speed_factor: float = 1.0) -> List[Dict[str, Any]]:
+    """
+    가상의 궤적 데이터를 생성합니다.
+    :param num_points: 궤적의 데이터 포인트 수.
+    :param start_q: 시작 관절 위치.
+    :param end_q: 종료 관절 위치.
+    :param speed_factor: 속도 조절 인자 (1.0 = 기본 속도, 0.8 = 20% 느림).
+    """
+    trajectory = []
+    start_time = time.time()
+    for i in range(num_points):
+        # 선형 보간을 사용하여 관절 위치 생성
+        progress = i / (num_points - 1)
+        q = [start_q[j] + (end_q[j] - start_q[j]) * progress for j in range(len(start_q))]
+
+        # TCP 위치 (x, y, z) 계산 (간단한 모의 전방 기구학)
+        # 실제로는 URDF/KDL을 사용하여 계산해야 합니다.
+        # 여기서는 q1, q2, q3를 x, y, z에 매핑하고, q4, q5, q6를 방향에 매핑하는 것으로 가정합니다.
+        x = q[0] * 0.5 + q[1] * 0.2 + 0.5
+        y = q[1] * 0.5 - q[0] * 0.2 + 0.3
+        z = q[2] * 0.5 + 0.1
+        tcp_pose = [x, y, z, q[3], q[4], q[5]]
+
+        # 시간 계산 (속도 인자 반영)
+        timestamp = start_time + (i / num_points) * 10.0 * speed_factor # 10초 기준, speed_factor로 시간 조정
+
+        trajectory.append({
+            "timestamp": timestamp,
+            "actual_q": q,
+            "tcp_pose": tcp_pose,
+            "segment_id": 0 # 세그먼트 ID (추후 세그먼트별 분석을 위해 사용)
+        })
+    return trajectory
+
+def create_mock_comparison_data():
+    """최초 vs 최적화 궤적 데이터를 생성합니다."""
+    # 1. 공정 정의: Home -> Pick -> Place -> Home
+    # Waypoint 1 (Home): [0.0, -1.57, 1.57, -1.57, -1.57, 0.0]
+    # Waypoint 2 (Pick): [0.5, -1.0, 1.0, -1.0, -1.0, 0.0]
+    # Waypoint 3 (Place): [0.8, -0.8, 0.8, -0.8, -0.8, 0.0]
+
+    # 2. 최초 프로그램 궤적 (Baseline)
+    # Segment 1 (Home -> Pick): 5초 소요 (느림)
+    baseline_seg1 = generate_mock_trajectory(50, [0.0, -1.57, 1.57, -1.57, -1.57, 0.0], [0.5, -1.0, 1.0, -1.0, -1.0, 0.0], speed_factor=1.0)
+    # Segment 2 (Pick -> Place): 5초 소요 (느림)
+    baseline_seg2 = generate_mock_trajectory(50, [0.5, -1.0, 1.0, -1.0, -1.0, 0.0], [0.8, -0.8, 0.8, -0.8, -0.8, 0.0], speed_factor=1.0)
+    # Segment 3 (Place -> Home): 5초 소요 (느림)
+    baseline_seg3 = generate_mock_trajectory(50, [0.8, -0.8, 0.8, -0.8, -0.8, 0.0], [0.0, -1.57, 1.57, -1.57, -1.57, 0.0], speed_factor=1.0)
+    baseline_trajectory = baseline_seg1 + baseline_seg2 + baseline_seg3
+
+    # 3. 최적화 프로그램 궤적 (Optimized)
+    # Segment 1 (Home -> Pick): 4초 소요 (빠름)
+    optimized_seg1 = generate_mock_trajectory(40, [0.0, -1.57, 1.57, -1.57, -1.57, 0.0], [0.5, -1.0, 1.0, -1.0, -1.0, 0.0], speed_factor=0.8)
+    # Segment 2 (Pick -> Place): 3초 소요 (빠름)
+    optimized_seg2 = generate_mock_trajectory(30, [0.5, -1.0, 1.0, -1.0, -1.0, 0.0], [0.8, -0.8, 0.8, -0.8, -0.8, 0.0], speed_factor=0.6)
+    # Segment 3 (Place -> Home): 4초 소요 (빠름)
+    optimized_seg3 = generate_mock_trajectory(40, [0.8, -0.8, 0.8, -0.8, -0.8, 0.0], [0.0, -1.57, 1.57, -1.57, -1.57, 0.0], speed_factor=0.8)
+    optimized_trajectory = optimized_seg1 + optimized_seg2 + optimized_seg3
+
+    # 4. JSON 파일로 저장
+    data_dir = os.path.join(os.getcwd(), 'data')
+    os.makedirs(data_dir, exist_ok=True)
+    with open(os.path.join(data_dir, 'baseline_trajectory.json'), 'w') as f:
+        json.dump(baseline_trajectory, f, indent=4)
+    with open(os.path.join(data_dir, 'optimized_trajectory.json'), 'w') as f:
+        json.dump(optimized_trajectory, f, indent=4)
+
+    print("Mock comparison data created successfully.")
+
+# --- 데이터 생성 (테스트용) ---
+if __name__ == '__main__':
+    create_mock_comparison_data()

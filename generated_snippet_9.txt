@@ -1,0 +1,6 @@
+
+---
+
+### 2. 관절값 입력 인터페이스 (Joint Value Input Interface)
+
+로봇의 관절값을 직접 입력하여 시뮬레이터에서 로봇을 제어하는 인터페이스입니다. 이는 `Execution Agent`의 역할을 모방하여, `Tactical Agent`로부터 받은 명령을 시뮬레이터로 전달하는 기능을 테스트합니다.

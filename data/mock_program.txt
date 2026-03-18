@@ -1,0 +1,30 @@
+# data/mock_program.txt
+# UR5e Pick and Place Program Script
+
+# 이 파일은 src/program_parser.py에 의해 생성됩니다.
+# moveJ(q=[...]) - 관절 공간 이동
+# moveL(p=[...]) - 카테시안 공간 이동
+
+def program():
+    # 1. Start position (Home)
+    moveJ(q=[0.0, -1.57, 1.57, -1.57, -1.57, 0.0], a=1.0, v=0.5)
+
+    # 2. Approach object A (Intermediate point)
+    moveL(p=[0.3, 0.1, 0.2, 0.0, 0.0, 0.0], a=0.5, v=0.25)
+
+    # 3. Pick position (Mandatory point)
+    moveL(p=[0.3, 0.1, 0.1, 0.0, 0.0, 0.0], a=0.5, v=0.25)
+
+    # 4. Retract from object A (Intermediate point)
+    moveL(p=[0.3, 0.1, 0.2, 0.0, 0.0, 0.0], a=0.5, v=0.25)
+
+    # 5. Move to place position (Intermediate point)
+    moveJ(q=[0.5, -1.0, 1.0, -1.0, -1.0, 0.0], a=1.0, v=0.5)
+
+    # 6. Final place position (Mandatory point)
+    moveL(p=[0.5, 0.3, 0.1, 0.0, 0.0, 0.0], a=0.5, v=0.25)
+
+    # 7. Retract from place position (Intermediate point)
+    moveL(p=[0.5, 0.3, 0.2, 0.0, 0.0, 0.0], a=0.5, v=0.25)
+
+end
